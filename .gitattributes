@@ -1,0 +1,15 @@
+# GitHub 언어 통계(Linguist): 화면 파일(web/)은 main.go 에 내장되는 리소스라 통계에서 제외 → Go 가 주 언어로 표시
+web/** linguist-vendored
+songcard-data/** linguist-vendored
+
+# 줄바꿈 고정 (Mac/Windows 어디서 받아도 스크립트가 동작하도록)
+*.go        text eol=lf
+Makefile    text eol=lf
+*.command   text eol=lf linguist-language=Shell
+*.bat       text eol=crlf
+*.txt       text
+
+# 바이너리
+*.png binary
+*.jpg binary
+*.zip binary
