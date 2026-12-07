@@ -23,10 +23,10 @@ EXE := $(if $(filter Windows_NT,$(OS)),.exe,)
 .DEFAULT_GOAL := help
 .PHONY: help run run-noopen dev build start version fmt vet tidy check \
         dist dist-mac dist-mac-arm64 dist-mac-intel dist-windows dist-linux \
-        backup clean clean-dist
+        release backup clean clean-dist
 
 help: ## 사용할 수 있는 명령 보기
-	@echo "🎵 세이펜 송카드 메이커"
+	@echo "🎵 송카드 메이커"
 	@echo ""
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | \
 	  awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36mmake %-16s\033[0m %s\n", $$1, $$2}'
@@ -93,6 +93,24 @@ check: vet ## 빌드 전 점검 (vet + gofmt 확인 + 빌드)
 	@test -z "$$(gofmt -l .)" || (echo "gofmt 가 필요한 파일:"; gofmt -l .; exit 1)
 	go build -o /dev/null .
 	@echo "✅ 점검 통과"
+
+# ------------------------------------------------------------ 나눠 주기
+
+RELEASE := release
+
+release: ## 나눠 주기용 zip (Mac M칩·Intel, Windows + 사용 안내) → release/
+	@rm -rf $(RELEASE)/tmp && mkdir -p $(RELEASE)/tmp
+	@for t in darwin/arm64:mac-arm64 darwin/amd64:mac-intel windows/amd64:windows; do \
+	  os=$${t%%/*}; rest=$${t#*/}; arch=$${rest%%:*}; name=$${t##*:}; \
+	  dir=$(RELEASE)/tmp/$$name/$(APP); mkdir -p $$dir; \
+	  ext=""; [ $$os = windows ] && ext=".exe"; \
+	  GOOS=$$os GOARCH=$$arch go build $(GOFLAGS) -ldflags "$(LDFLAGS)" -o $$dir/$(APP)$$ext . || exit 1; \
+	  if [ $$os = windows ]; then printf '\357\273\277' > $$dir/README.txt; awk '{printf "%s\r\n", $$0}' "사용 안내.txt" >> $$dir/README.txt; \
+	  else cp "사용 안내.txt" $$dir/; fi; \
+	  (cd $(RELEASE)/tmp/$$name && zip -qr -X ../../$(APP)-$$name-$(VERSION).zip $(APP)); \
+	done
+	@rm -rf $(RELEASE)/tmp
+	@echo "✅ $(RELEASE)/ 에 만들었어요"; ls -lh $(RELEASE)/*.zip
 
 # ------------------------------------------------------------ 데이터 / 정리
 

@@ -54,12 +54,16 @@ var version = "dev"
 func main() {
 	showVersion := flag.Bool("version", false, "버전을 출력하고 종료")
 	port := flag.Int("port", 8787, "사용할 포트 번호")
-	dataDir := flag.String("data", "songcard-data", "프로젝트와 이미지를 저장할 폴더")
+	dataDir := flag.String("data", "", "프로젝트와 이미지를 저장할 폴더 (기본: 실행 파일 옆 songcard-data)")
 	noOpen := flag.Bool("no-open", false, "브라우저를 자동으로 열지 않음")
 	flag.Parse()
 	if *showVersion {
 		fmt.Println("song-card-maker", version)
 		return
+	}
+
+	if *dataDir == "" {
+		*dataDir = defaultDataDir()
 	}
 
 	s := &server{
@@ -68,7 +72,17 @@ func main() {
 		project:   filepath.Join(*dataDir, "project.json"),
 	}
 	if err := os.MkdirAll(s.imagesDir, 0o755); err != nil {
-		log.Fatalf("데이터 폴더를 만들 수 없습니다: %v", err)
+		// 실행 파일이 쓰기 금지된 곳(디스크 이미지 등)에 있으면 홈 폴더 아래에 저장
+		home, herr := os.UserHomeDir()
+		if herr != nil {
+			log.Fatalf("데이터 폴더를 만들 수 없습니다: %v", err)
+		}
+		s.dataDir = filepath.Join(home, "songcard-data")
+		s.imagesDir = filepath.Join(s.dataDir, "images")
+		s.project = filepath.Join(s.dataDir, "project.json")
+		if err := os.MkdirAll(s.imagesDir, 0o755); err != nil {
+			log.Fatalf("데이터 폴더를 만들 수 없습니다: %v", err)
+		}
 	}
 
 	static, err := fs.Sub(webFS, "web")
@@ -93,7 +107,7 @@ func main() {
 	url := "http://" + ln.Addr().String()
 
 	abs, _ := filepath.Abs(s.dataDir)
-	fmt.Println("🎵 세이펜 송카드 메이커가 실행되었습니다 (버전 " + version + ")")
+	fmt.Println("🎵 송카드 메이커가 실행되었습니다 (버전 " + version + ")")
 	fmt.Println("   주소:      ", url)
 	fmt.Println("   저장 폴더: ", abs)
 	fmt.Println("   종료하려면 이 창에서 Ctrl+C 를 누르세요")
@@ -107,6 +121,29 @@ func main() {
 
 	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 	log.Fatal(srv.Serve(ln))
+}
+
+// 저장 폴더 기본값
+//   - 지금 폴더에 songcard-data 가 있으면 그대로 사용 (make run / go run . 으로 실행할 때)
+//   - 실행 파일을 더블클릭한 경우(Mac 은 작업 폴더가 홈 폴더가 됨) 실행 파일 옆에 저장
+func defaultDataDir() string {
+	const name = "songcard-data"
+	if st, err := os.Stat(name); err == nil && st.IsDir() {
+		return name
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return name
+	}
+	if real, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = real
+	}
+	dir := filepath.Dir(exe)
+	// go run . 은 임시 폴더(go-build…)에서 실행되므로 지금 폴더를 사용
+	if strings.Contains(dir, "go-build") {
+		return name
+	}
+	return filepath.Join(dir, name)
 }
 
 func noCache(h http.Handler) http.Handler {

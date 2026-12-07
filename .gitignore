@@ -1,0 +1,7 @@
+# 빌드 결과물 (make build / dist / release / backup)
+build/
+dist/
+release/
+backups/
+bin/
+.DS_Store
