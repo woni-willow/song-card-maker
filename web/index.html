@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>송카드 메이커</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
+<style id="page-style">@page { size: 210mm 297mm; margin: 0; }</style>
+</head>
+<body>
+<div id="app">
+  <!-- 상단 내비게이션 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">🎵</span>
+      <div>
+        <div class="brand-title">송카드 메이커</div>
+        <div class="brand-sub">이미지만 등록하면 인쇄용 송카드 완성</div>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <label class="chip-select" title="용지 규격">
+        <span>📄</span>
+        <select data-bind="paper" class="paper-select"></select>
+      </label>
+      <div class="seg" data-seg="orient">
+        <button data-val="portrait" title="세로형">▯ 세로</button>
+        <button data-val="landscape" title="가로형">▭ 가로</button>
+      </div>
+      <div class="seg" data-seg="printMode">
+        <button data-val="poster" title="한 장짜리 벽보">🖼 포스터</button>
+        <button data-val="cards" title="낱장으로 잘라 고리에 끼우는 카드">💳 고리 카드</button>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="theme-pick" id="theme-pick" title="화면 색 테마">
+        <button data-th="steel" style="background:#2f6f9f" title="스틸 블루"></button>
+        <button data-th="indigo" style="background:#4c5bab" title="인디고"></button>
+        <button data-th="navy" style="background:#35495e" title="네이비"></button>
+        <button data-th="navypink" style="background:#c2457a" title="네이비 핑크"></button>
+      </span>
+      <span id="save-status" class="save-status">●  저장됨</span>
+      <button class="btn ghost" id="btn-export">⬇ 고화질 PNG</button>
+      <button class="btn primary" id="btn-print">🖨 인쇄하기</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- 사이드바 -->
+    <aside class="sidebar">
+      <nav class="tabs">
+        <button class="tab active" data-tab="layout">📐 레이아웃</button>
+        <button class="tab" data-tab="songs">🎶 곡 관리 <span class="badge" id="tab-count">12</span></button>
+        <button class="tab" data-tab="sticker">🏷 스티커 <span class="badge alt" id="tab-st-badge"></span></button>
+        <button class="tab" data-tab="print">🖨 인쇄</button>
+      </nav>
+
+      <!-- 탭 1: 용지 & 그리드 레이아웃 -->
+      <section class="panel active" data-panel="layout">
+        <div class="group">
+          <h3>용지 규격</h3>
+          <div class="paper-grid" id="paper-cards"></div>
+          <div class="seg wide" data-seg="orient">
+            <button data-val="portrait">▯ 세로형 (Portrait)</button>
+            <button data-val="landscape">▭ 가로형 (Landscape)</button>
+          </div>
+          <div class="hint" id="paper-info"></div>
+        </div>
+
+        <div class="group">
+          <h3>총 칸 수 <span class="big-num" id="count-num">12</span><span class="unit">칸</span></h3>
+          <div class="preset-grid" id="count-presets"></div>
+          <div class="stepper">
+            <button class="btn soft" id="btn-remove-cell">－ 1칸 삭제</button>
+            <button class="btn soft accent" id="btn-add-cell">＋ 1칸 추가</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>가로 열 개수</h3>
+          <div class="seg wide cols" data-seg="cols">
+            <button data-val="2">2열</button>
+            <button data-val="3">3열</button>
+            <button data-val="4">4열</button>
+            <button data-val="5">5열</button>
+            <button data-val="6">6열</button>
+          </div>
+          <div class="grid-summary" id="grid-summary"></div>
+          <div class="hint" id="cols-hint"></div>
+        </div>
+
+        <div class="group">
+          <h3>카드 사이 간격</h3>
+          <div class="seg wide" data-seg="gap">
+            <button data-val="8">조밀하게<small>8px</small></button>
+            <button data-val="16">보통<small>16px</small></button>
+            <button data-val="24">넓게<small>24px</small></button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>용지 내부 여백 (마진)</h3>
+          <div class="seg wide" data-seg="margin">
+            <button data-val="0">없음<small>0mm</small></button>
+            <button data-val="4">좁게<small>4mm</small></button>
+            <button data-val="8">보통<small>8mm</small></button>
+            <button data-val="12">넓게<small>12mm</small></button>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" data-bind="safeGuide">
+            <span class="switch"></span>
+            <span>인쇄 안전 가이드선 표시 <small>(가장자리 5mm, 화면에만 보임)</small></span>
+          </label>
+          <div class="warn" id="margin-warn"></div>
+        </div>
+
+        <div class="group">
+          <h3>카드(이미지) 비율</h3>
+          <div class="seg wide" data-seg="cardRatio">
+            <button data-val="auto">용지에 맞춤<small>자동으로 늘고 줄어듦</small></button>
+            <button data-val="square">정사각형 고정<small>1 : 1</small></button>
+          </div>
+          <div class="hint" id="ratio-hint"></div>
+        </div>
+
+        <div class="group">
+          <h3>송카드 배경</h3>
+          <div class="bg-grid" data-seg="bg" id="bg-grid"></div>
+          <div class="hint">‘배경 없음’은 PNG 저장 시 투명 배경으로 저장돼요.</div>
+        </div>
+
+        <div class="group">
+          <h3>카드 모양</h3>
+          <label class="toggle">
+            <input type="checkbox" data-bind="showCaptions">
+            <span class="switch"></span><span>곡 제목(캡션) 표시</span>
+          </label>
+          <div class="seg wide" data-seg="captionPos">
+            <button data-val="top">제목 위에</button>
+            <button data-val="bottom">제목 아래에</button>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" data-bind="rounded">
+            <span class="switch"></span><span>이미지 둥근 모서리</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" data-bind="border">
+            <span class="switch"></span><span>이미지 테두리 선</span>
+          </label>
+          <div class="border-opts" id="border-opts">
+            <div class="swatches" id="border-swatches"></div>
+            <label class="field color mini" title="직접 고르기">
+              <input type="color" data-bind="borderColor">
+            </label>
+            <div class="seg wide" data-seg="borderWidth">
+              <button data-val="0.3">얇게<small>0.3mm</small></button>
+              <button data-val="0.6">보통<small>0.6mm</small></button>
+              <button data-val="1">두껍게<small>1mm</small></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 탭 2: 곡 관리 -->
+      <section class="panel" data-panel="songs">
+        <div class="group header-group">
+          <h3>상단 영역</h3>
+          <label class="field">
+            <span>✏️ 대표 제목 (왼쪽 상단)</span>
+            <input type="text" data-bind="title" placeholder="예: 우리 아이 첫 동요">
+          </label>
+          <label class="field">
+            <span>부제목</span>
+            <input type="text" data-bind="subtitle" placeholder="예: Infant &amp; Toddler">
+          </label>
+          <div class="field-row">
+            <label class="field color">
+              <span>제목 색</span>
+              <input type="color" data-bind="titleColor">
+            </label>
+            <label class="field color">
+              <span>캡션 색</span>
+              <input type="color" data-bind="captionColor">
+            </label>
+          </div>
+          <div class="field font-field">
+            <span>🔤 글꼴</span>
+            <div class="seg wide" id="font-target">
+              <button data-ft="titleFont">대표 제목·부제목</button>
+              <button data-ft="captionFont">곡 제목</button>
+            </div>
+            <div class="font-current" id="font-current"></div>
+            <div class="font-list" id="font-list"></div>
+            <div class="hint" id="font-hint"></div>
+            <button class="btn soft small" id="btn-more-fonts" style="display:none">＋ 이 컴퓨터의 다른 폰트도 불러오기</button>
+          </div>
+          <div class="playall-box">
+            <div class="playall-thumb" id="playall-thumb"></div>
+            <div class="playall-info">
+              <div class="playall-label">▶ 전체 재생 이미지 (오른쪽 상단)</div>
+              <input type="text" id="playall-caption" placeholder="예: 전체 듣기">
+              <div class="row-btns">
+                <button class="btn soft small" id="btn-playall-pick">🖼 이미지 선택</button>
+                <button class="btn soft small" id="btn-playall-crop">✥ 위치</button>
+                <button class="btn soft small danger" id="btn-playall-clear">지우기</button>
+              </div>
+              <div class="hint pa-hint">이미지를 지우면 인쇄·PNG에서 이 칸(‘전체 듣기’ 포함)이 빠져요.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="songs-head">
+            <h3><span id="songs-count">12</span>곡 관리</h3>
+            <button class="btn soft small" id="btn-bulk">📂 여러 장 한번에</button>
+          </div>
+          <div class="hint">⠿ 를 끌어서 순서를 바꿀 수 있어요. 이미지 파일을 목록에 끌어다 놓아도 됩니다.</div>
+          <ol class="song-list" id="song-list"></ol>
+          <button class="add-dashed" id="btn-add-song">＋ 곡 추가</button>
+        </div>
+
+        <div class="group">
+          <button class="btn soft wide" id="btn-playall-preview">▶ 전체 재생 순서 미리보기</button>
+          <div class="hint">세이펜으로 찍을 순서대로 카드가 하나씩 강조됩니다. (음원은 별도 관리)</div>
+        </div>
+      </section>
+
+      <!-- 탭 3: 인쇄 & 출력 -->
+      <section class="panel" data-panel="sticker">
+        <div class="group">
+          <h3>송카드 종류</h3>
+          <div class="mode-cards three" data-seg="stMode">
+            <button data-val="none"><span class="mode-icon pen-ico"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+  <rect x="10" y="10" width="44" height="44" rx="6" fill="#fff" stroke="#c9d1d9" stroke-width="1.5"/>
+  <rect x="16" y="16" width="32" height="24" rx="3" fill="#dfe9f1"/><circle cx="24" cy="24" r="3.5" fill="#f2b84b"/>
+  <path d="M16 40 l10-10 l7 7 l5-5 l10 8z" fill="#9fc3da"/><rect x="20" y="45" width="24" height="3" rx="1.5" fill="#c9d1d9"/></svg></span><b>기본</b><small>스티커 없이 인쇄</small></button>
+            <button data-val="saypen"><span class="mode-icon pen-ico"><svg viewBox="-6 -6 72 72" width="60" height="60" aria-hidden="true">
+  <g transform="translate(-5 0) rotate(-35 26 30)">
+    <rect x="18" y="3" width="16" height="40" rx="3" fill="#e0322f"/>
+    <rect x="18" y="3" width="4" height="40" rx="2" fill="#f0605a" opacity=".7"/>
+    <rect x="21" y="12" width="10" height="10" rx="2.5" fill="#fff"/>
+    <rect x="23.5" y="14.5" width="5" height="5" rx="1" fill="#e0322f" stroke="#b8221f" stroke-width=".6"/>
+    <rect x="23.3" y="25" width="5.4" height="4.2" rx="1" fill="#e0322f" stroke="#b8221f" stroke-width=".8"/>
+    <path d="M18 42 L34 42 L28.6 55 L23.4 55 Z" fill="#fff" stroke="#e3e7eb" stroke-width=".6"/>
+    <path d="M18 42 q2.7 3.4 5.33 0 q2.7 3.4 5.33 0 q2.7 3.4 5.34 0 z" fill="#e0322f"/>
+    <path d="M23.4 55 L28.6 55 L26 60.5 Z" fill="#e0322f"/>
+  </g>
+  <circle cx="51" cy="50" r="9" fill="#fff" stroke="#e0322f" stroke-width="2" stroke-dasharray="3 2"/>
+  <text x="51" y="52.4" font-size="6.5" font-weight="800" text-anchor="middle" fill="#e0322f">REC</text></svg></span><b>세이펜</b><small>오디오렉 스티커<br>지름 10~12mm</small></button>
+            <button data-val="soundpen"><span class="mode-icon pen-ico"><svg viewBox="-6 -6 72 72" width="60" height="60" aria-hidden="true">
+  <g transform="translate(-5 0) rotate(-35 26 30)">
+    <path d="M14.5 6 Q14.5 2.5 18 2.5 L34 2.5 Q37.5 2.5 37.5 6 L37 16 L15 16 Z" fill="#fff" stroke="#cfd6dd" stroke-width="1.1"/>
+    <g fill="#b9c2cb"><circle cx="21" cy="6" r=".9"/><circle cx="24.5" cy="6" r=".9"/><circle cx="28" cy="6" r=".9"/><circle cx="31.5" cy="6" r=".9"/><circle cx="22.8" cy="9" r=".9"/><circle cx="26.3" cy="9" r=".9"/><circle cx="29.8" cy="9" r=".9"/></g>
+    <rect x="15" y="16" width="22" height="4.5" fill="#f08a24"/>
+    <path d="M15.5 20.5 L36.5 20.5 L33 44 L19 44 Z" fill="#fff" stroke="#cfd6dd" stroke-width="1.1"/>
+    <g fill="#f08a24"><circle cx="26" cy="26" r="1.9"/><circle cx="26" cy="31" r="1.6"/><circle cx="26" cy="35.3" r="1.6"/><circle cx="26" cy="39.6" r="1.6"/></g>
+    <path d="M19.3 44.6 L32.7 44.6 Q31.5 57.5 26 60.5 Q20.5 57.5 19.3 44.6 Z" fill="#fff" stroke="#cfd6dd" stroke-width="1.1"/>
+  </g>
+  <circle cx="51" cy="50" r="9" fill="#fff" stroke="#f08a24" stroke-width="2" stroke-dasharray="3 2"/>
+  <path d="M47.5 47.5v5h2.5l3.5 3v-11l-3.5 3z" fill="#f08a24"/><path d="M55.5 47a4 4 0 0 1 0 6" stroke="#f08a24" stroke-width="1.5" fill="none"/></svg></span><b>사운드펜</b><small>오디오 스티커<br>지름 약 12.7mm</small></button>
+          </div>
+          <div class="hint">이미지마다 스티커 붙일 자리를 점선으로 표시해 줘요. 스티커는 인쇄 후 직접 붙이면 됩니다.</div>
+        </div>
+        <div id="st-options">
+          <div class="group">
+            <h3>스티커 크기 (지름)</h3>
+            <div class="st-size">
+              <div class="preset-row" id="st-presets"></div>
+              <label class="mm-input"><input type="number" id="st-d" min="5" max="30" step="0.1"> mm</label>
+            </div>
+          </div>
+          <div class="group">
+            <h3>스티커 모양</h3>
+            <div class="seg wide" data-seg="stShape">
+              <button data-val="circle"><span class="shape-ic circle"></span>원형</button>
+              <button data-val="half"><span class="shape-ic half"></span>반달형</button>
+            </div>
+          </div>
+          <div class="group">
+            <h3>붙이는 위치</h3>
+            <div class="seg wide five" data-seg="stPlace">
+              <button data-val="inside">이미지 안</button>
+              <button data-val="top">위</button>
+              <button data-val="bottom">아래</button>
+              <button data-val="left">왼쪽 옆</button>
+              <button data-val="right">오른쪽 옆</button>
+            </div>
+            <div id="st-edge-wrap">
+              <div class="sub-label">이미지 안 어느 가장자리에?</div>
+              <div class="seg wide" data-seg="stEdge">
+                <button data-val="bottom">아래쪽</button>
+                <button data-val="top">위쪽</button>
+                <button data-val="left">왼쪽</button>
+                <button data-val="right">오른쪽</button>
+              </div>
+            </div>
+            <div class="sub-label">정렬</div>
+            <div class="seg wide" data-seg="stAlign">
+              <button data-val="start">왼쪽</button>
+              <button data-val="center">가운데</button>
+              <button data-val="end">오른쪽</button>
+            </div>
+            <div class="sub-label">스티커 사이 간격</div>
+            <div class="seg wide" data-seg="stGap">
+              <button data-val="0">붙여서<small>0mm</small></button>
+              <button data-val="1.5">조금<small>1.5mm</small></button>
+              <button data-val="3">넉넉히<small>3mm</small></button>
+            </div>
+          </div>
+          <div class="group">
+            <h3>상세 맞추기 <button class="btn soft small" id="st-fine-reset" style="margin-left:auto">처음대로</button></h3>
+            <div id="st-dist-wrap">
+              <label class="zoom-row"><span class="fine-lb" id="st-dist-label">가장자리에서 거리</span><input type="range" id="st-dist" min="0" max="6" step="0.5"><span id="st-dist-val"></span></label>
+            </div>
+            <label class="zoom-row"><span class="fine-lb" id="st-shift-label">좌우 미세 이동</span><input type="range" id="st-shift" min="-10" max="10" step="0.5"><span id="st-shift-val"></span></label>
+            <div class="hint">반달형은 평평한 쪽이 항상 이미지 선에 딱 붙어요.</div>
+          </div>
+          <div class="group">
+            <h3>이미지당 스티커 개수 (기본값)</h3>
+            <div class="seg wide" data-seg="stCount">
+              <button data-val="1">1개</button>
+              <button data-val="2">2개</button>
+              <button data-val="3">3개</button>
+            </div>
+            <div class="hint" id="st-info"></div>
+            <div class="hint">이미지마다 더하거나 빼려면 [곡 관리] 목록의 <b>－ 🏷 ＋</b>, 또는 미리보기 카드에 마우스를 올렸을 때 나오는 <b>－ 🏷 ＋</b> 버튼을 쓰세요. (0~3개)</div>
+            <div class="own-row"><span class="hint" id="st-own-info"></span><button class="btn soft small" id="st-reset-all">모두 기본값으로</button></div>
+            <div class="warn" id="st-warn"></div>
+          </div>
+          <div class="group">
+            <h3>스티커 자리 테두리</h3>
+            <div class="sub-label">색상</div>
+            <div class="border-opts st-line">
+              <div class="swatches" id="st-line-swatches"></div>
+              <label class="field color mini" title="직접 고르기"><input type="color" data-bind="stLineColor"></label>
+            </div>
+            <div class="sub-label">두께</div>
+            <div class="seg wide" data-seg="stLineW">
+              <button data-val="0.25">가늘게<small>0.25mm</small></button>
+              <button data-val="0.4">보통<small>0.4mm</small></button>
+              <button data-val="0.6">굵게<small>0.6mm</small></button>
+            </div>
+            <div class="sub-label">선 모양</div>
+            <div class="seg wide" data-seg="stLineStyle">
+              <button data-val="dashed">┄ 점선</button>
+              <button data-val="solid">─ 실선</button>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-bind="stGuide">
+              <span class="switch"></span><span>스티커 자리 테두리를 인쇄·PNG에도 넣기</span>
+            </label>
+            <div class="hint">끄면 화면에서만 보이고 인쇄물에는 나오지 않아요.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="print">
+        <div class="group">
+          <h3>용지 빠른 전환</h3>
+          <label class="chip-select wide">
+            <span>📄</span>
+            <select data-bind="paper" class="paper-select"></select>
+          </label>
+          <div class="seg wide" data-seg="orient">
+            <button data-val="portrait">▯ 세로형</button>
+            <button data-val="landscape">▭ 가로형</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>인쇄 방식</h3>
+          <div class="mode-cards" data-seg="printMode">
+            <button data-val="poster">
+              <span class="mode-icon">🖼</span>
+              <b>벽보용 포스터</b>
+              <small>한 장에 제목 + 전체 재생 + 모든 곡</small>
+            </button>
+            <button data-val="cards">
+              <span class="mode-icon">💳</span>
+              <b>낱장 고리 카드</b>
+              <small>카드별로 잘라 고리에 끼우는 형태</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="group" id="cards-options">
+          <h3>고리 카드 설정</h3>
+          <div class="seg wide" data-seg="cardSize">
+            <button data-val="s">작게<small>45mm</small></button>
+            <button data-val="m">보통<small>60mm</small></button>
+            <button data-val="l">크게<small>80mm</small></button>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" data-bind="includePlayAllCard">
+            <span class="switch"></span><span>전체 재생 카드를 첫 장으로 포함</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" data-bind="showHole">
+            <span class="switch"></span><span>고리 구멍 표시</span>
+          </label>
+          <div class="hint" id="cards-info"></div>
+        </div>
+
+        <div class="group">
+          <h3>출력</h3>
+          <button class="btn primary wide big" id="btn-print-2">🖨 인쇄하기 (Ctrl+P / ⌘+P)</button>
+          <div class="hint">선택한 용지 규격과 방향이 인쇄 설정(@page)에 자동으로 전달됩니다. 인쇄 창에서 배율은 <b>100% (기본값)</b>, 여백은 <b>없음</b>으로 두세요.<br>인쇄하기는 글자·선을 벡터로, 이미지는 원본 해상도 그대로 보내므로 프린터를 600 DPI로 설정하면 600 DPI로 인쇄됩니다.</div>
+          <div class="field-row">
+            <label class="field">
+              <span>PNG 해상도</span>
+              <select data-bind="exportDpi">
+                <option value="150">150 DPI (보통)</option>
+                <option value="300">300 DPI (고화질 인쇄)</option>
+                <option value="400">400 DPI</option>
+                <option value="600">600 DPI (최고화질 인쇄)</option>
+              </select>
+            </label>
+          </div>
+          <button class="btn ghost wide" id="btn-export-2">⬇ 고화질 PNG 저장</button>
+          <div class="hint" id="dpi-info"></div>
+          <div class="warn" id="res-warn"></div>
+        </div>
+
+        <div class="group">
+          <h3>프로젝트</h3>
+          <div class="row-btns">
+            <button class="btn soft small" id="btn-backup">💾 백업 파일 저장</button>
+            <button class="btn soft small" id="btn-restore">📥 백업 불러오기</button>
+            <button class="btn soft small danger" id="btn-reset">🗑 새로 시작</button>
+          </div>
+          <div class="hint">작업 내용은 자동으로 저장됩니다.</div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 미리보기 -->
+    <main class="stage">
+      <div class="stage-bar">
+        <div class="stage-info" id="stage-info"></div>
+        <div class="zoom">
+          <button class="btn soft small" id="zoom-out">－</button>
+          <button class="btn soft small" id="zoom-fit">화면 맞춤</button>
+          <button class="btn soft small" id="zoom-in">＋</button>
+        </div>
+      </div>
+      <div class="stage-scroll" id="stage-scroll">
+        <div class="pages" id="pages"></div>
+        <button class="add-dashed big" id="btn-add-cell-bottom">＋ 칸 추가</button>
+        <div class="stage-tip">💡 빈 칸을 클릭하거나 이미지를 끌어다 놓으세요 · 카드를 끌어 다른 칸에 놓으면 순서가 바뀝니다 · 제목과 캡션은 바로 클릭해 수정할 수 있어요</div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="print-root"></div>
+<input type="file" id="file-one" accept="image/*" hidden>
+<input type="file" id="file-many" accept="image/*" multiple hidden>
+<input type="file" id="file-backup" accept=".json,application/json" hidden>
+<div id="crop-modal" class="modal">
+  <div class="modal-card">
+    <div class="modal-head"><b>✥ 이미지 위치 맞추기</b><span id="crop-title"></span></div>
+    <div class="crop-stage"><div class="crop-box" id="crop-box"><img id="crop-img" alt="" draggable="false"></div></div>
+    <div class="hint center">이미지를 끌어서 원하는 부분이 보이게 옮기고, 휠이나 아래 막대로 확대하세요.</div>
+    <div class="crop-controls">
+      <div class="seg wide" id="crop-fit">
+        <button data-val="cover">꽉 채우기</button>
+        <button data-val="contain">이미지 전체 보이기</button>
+      </div>
+      <label class="zoom-row">🔍 확대 <input type="range" id="crop-zoom" min="100" max="300" step="1"><span id="crop-zoom-val">100%</span></label>
+      <div class="align-row">
+        <span>빠른 정렬</span>
+        <div class="align-grid" id="crop-align">
+          <button data-a="0,0">↖</button><button data-a="0.5,0">↑</button><button data-a="1,0">↗</button>
+          <button data-a="0,0.5">←</button><button data-a="0.5,0.5">●</button><button data-a="1,0.5">→</button>
+          <button data-a="0,1">↙</button><button data-a="0.5,1">↓</button><button data-a="1,1">↘</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn soft" id="crop-reset">처음대로</button>
+      <span style="flex:1"></span>
+      <button class="btn soft" id="crop-cancel">취소</button>
+      <button class="btn soft accent" id="crop-done">완료</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<div id="busy" class="busy"><div class="spinner"></div><div id="busy-text">처리 중…</div></div>
+<script src="app.js"></script>
+<script>
+(function(){
+  var k='songcard-theme', th=localStorage.getItem(k)||'steel';
+  function set(t){ document.body.className=document.body.className.replace(/\bth-\S+/g,'').trim()+' th-'+t;
+    document.querySelectorAll('#theme-pick button').forEach(function(b){b.classList.toggle('on',b.dataset.th===t)});
+    localStorage.setItem(k,t); }
+  set(th);
+  document.getElementById('theme-pick').addEventListener('click',function(e){var b=e.target.closest('button'); if(b) set(b.dataset.th);});
+})();
+</script>
+</body>
+</html>

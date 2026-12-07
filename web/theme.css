@@ -1,0 +1,150 @@
+/* =========================================================
+   OID Dotcode 스타일 테마 (style.css 뒤에 불러옴)
+   body.th-steel | th-indigo | th-navy | th-navypink
+   ========================================================= */
+body, body.th-steel {
+  --a: #2f6f9f; --a-d: #245a82; --soft: #e6eef3; --c: #9fd0e0;
+  --bg: #f3f6f9; --line: #e0e5ea; --say: #f9fafc; --track: #e4e8ed; --dk: #35495e;
+}
+body.th-indigo {
+  --a: #4c5bab; --a-d: #3b4890; --soft: #eaebf5; --c: #c9cdf2;
+  --bg: #f5f5fa; --line: #e2e4ea; --say: #fafafc; --track: #e6e7ee; --dk: #35495e;
+}
+body.th-navy {
+  --a: #35495e; --a-d: #1f2d3d; --soft: #e7e9ec; --c: #f2b84b;
+  --bg: #f4f6f9; --line: #dfe2e6; --say: #f9fafb; --track: #e3e6ea; --dk: #1f2d3d;
+}
+body.th-navypink {
+  --a: #c2457a; --a-d: #a3365f; --soft: #f8e9ef; --c: #f4a7c3;
+  --bg: #faf6f8; --line: #e4e2e5; --say: #fcfafb; --track: #ece8ea; --dk: #35495e;
+}
+body {
+  --purple: var(--a); --purple-d: var(--a-d); --purple-l: var(--soft);
+  --pink: var(--a); --ink: #2c3e50; --muted: #6b7a89; --panel: #fff; --radius: 12px;
+  --green: #2f9e6a;
+  font-size: 15px;
+}
+
+/* ---- 상단 바: 흰 바탕 + 얇은 선 ---- */
+.topbar { background: #fff; color: var(--ink); box-shadow: none; border-bottom: 1px solid var(--line); padding: 10px 20px; }
+.brand-icon { background: var(--a); color: #fff; width: 38px; height: 38px; border-radius: 10px; font-size: 20px; }
+.brand-title { font-size: 17px; color: var(--ink); }
+.brand-sub { opacity: .6; }
+.topbar .seg, .topbar .chip-select { background: var(--track); }
+.topbar .seg button { color: var(--ink); opacity: .75; }
+.topbar .seg button.on { background: #fff; color: var(--a); opacity: 1; box-shadow: 0 1px 3px rgba(44,62,80,.15); }
+.topbar .chip-select, .topbar .chip-select select { color: var(--ink); }
+.save-status { opacity: .6; }
+.save-status.dirty { color: #c97a12; opacity: 1; }
+
+/* ---- 버튼 ---- */
+.btn { border-radius: 8px; border: 1px solid transparent; font-weight: 600; }
+.btn.primary { background: var(--a); color: #fff; box-shadow: none; font-weight: 700; }
+.btn.primary:hover { background: var(--a-d); }
+.btn.ghost, .sidebar .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+.btn.ghost:hover { border-color: var(--a); color: var(--a); }
+.btn.soft { background: var(--soft); color: var(--a-d); }
+.btn.soft:hover { background: var(--track); }
+.btn.soft.accent { background: var(--a); color: #fff; }
+.btn.soft.accent:hover { background: var(--a-d); }
+.btn.danger { color: #b2392f; background: #fbe1de; }
+
+/* ---- 세그먼트 · 칩 ---- */
+.seg, .chip-select { background: var(--track); border-radius: 9px; }
+.seg button { border-radius: 7px; }
+.seg button.on { color: var(--a); box-shadow: 0 1px 3px rgba(44,62,80,.15); }
+
+/* ---- 사이드바 탭: 연한 배경 + 강조 막대 ---- */
+.sidebar { border-right: 1px solid var(--line); }
+.tabs { padding: 10px 10px 8px; gap: 4px; }
+.tab { border-radius: 8px; border-bottom: 0 !important; padding: 9px 4px; opacity: .8; }
+.tab:hover { background: var(--say); }
+.tab.active { background: var(--soft); color: var(--ink); opacity: 1; box-shadow: inset 0 -3px 0 var(--a); }
+.badge { background: var(--a); }
+.badge.alt { background: var(--dk); }
+.group { border-bottom: 1px solid var(--line); }
+.group h3 { font-size: 14.5px; color: var(--ink); }
+.big-num, .grid-summary b { color: var(--a); }
+.hint { color: var(--muted); }
+.warn { color: #8a5a00; background: #fdf1d8; }
+
+/* ---- 카드형 선택지: 1px 선, 연한 강조 ---- */
+.paper-card, .preset, .mode-cards button, .bg-grid button, .preset-row button, .song { border-width: 1px; border-radius: 10px; }
+.paper-card .pshape { background: var(--say); border-color: #c7cfd8; }
+.paper-card.on, .preset.on, .mode-cards button.on, .bg-grid button.on, .preset-row button.on {
+  border-color: var(--a); background: var(--soft); color: var(--a-d); box-shadow: inset 0 0 0 1px var(--a);
+}
+.paper-card.on .pshape { border-color: var(--a); }
+.preset:hover { border-color: var(--c); }
+.preset-row button small { color: var(--a); }
+.grid-summary { background: var(--soft); border: 1px solid var(--line); }
+.playall-box { background: var(--say); border: 1px solid var(--line); }
+.playall-thumb { border: 1px dashed #c7cfd8; border-radius: 10px; }
+.playall-label { color: var(--a); }
+.playall-info input { border: 1px solid var(--line); background: #fff; }
+.switch { background: #cfd6dd; }
+
+/* ---- 입력칸 ---- */
+.field input[type=text], .field select, .mm-input input, .field.color input {
+  border: 1px solid var(--line); background: var(--say); border-radius: 8px;
+}
+.field input[type=text]:focus, .mm-input input:focus { border-color: var(--a); background: #fff; }
+
+/* ---- 곡 관리 ---- */
+.song .num { background: var(--a); }
+.song .thumb { background-color: var(--say); border-color: #c7cfd8; }
+.song .handle { color: #a9b4bf; }
+.add-dashed { border: 1.5px dashed var(--c); color: var(--a); border-radius: 10px; }
+.icon-btn:hover { background: var(--soft); color: var(--a); }
+.st-step, .song .st-n { border-width: 1px; }
+
+/* ---- 미리보기 무대 ---- */
+.stage { background: var(--bg); }
+.stage-bar { background: rgba(255,255,255,.85); }
+.stage-info b { color: var(--a); }
+.el-img.empty { background: var(--say); border-color: #c7cfd8; }
+.interactive .el-img:hover { box-shadow: 0 0 0 0.8mm var(--a); }
+.slot-no { background: var(--a); }
+.slot-tools button:hover, .st-tool button:hover { background: var(--soft) !important; color: var(--a); }
+.interactive .el-text.placeholder span { color: #b6c0ca !important; }
+.el-guide { border-color: var(--a); }
+.el-guide::after { color: var(--a); }
+
+/* ---- 기타 ---- */
+.toast { background: var(--dk); border-radius: 10px; }
+.modal-card { border-radius: 14px; }
+.crop-box { box-shadow: 0 0 0 3px var(--a), 0 8px 24px rgba(0,0,0,.2); }
+.align-grid button { background: var(--soft); color: var(--a-d); }
+.align-grid button:hover { background: var(--a); color: #fff; }
+.swatches button.on { box-shadow: 0 0 0 2.5px var(--a); }
+
+/* ---- 테마 고르기 (상단 바) ---- */
+.theme-pick { display: inline-flex; gap: 5px; align-items: center; padding: 4px 8px; background: var(--track); border-radius: 9px; }
+.theme-pick button { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; padding: 0; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.theme-pick button.on { box-shadow: 0 0 0 2px var(--ink); }
+@media print { .theme-pick { display: none; } }
+
+/* ---- 남은 보라색 고정값 덮어쓰기 ---- */
+.interactive .el-img.empty::after { color: #8fa0b0; }
+.el-margin { border-color: rgba(44, 62, 80, .2); }
+.interactive .el-text.editable span:hover { background: var(--soft); }
+.crop-st { background: rgba(44, 62, 80, .35); }
+.mode-cards .pen-ico { display:grid; place-items:center; height:62px; }
+.mode-cards .pen-ico svg { display:block; }
+
+/* ---- 제목 글꼴 고르기 ---- */
+.font-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; padding: 6px; background: var(--say); }
+.font-list button { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border: 1px solid transparent; background: #fff; border-radius: 8px; padding: 7px 10px; cursor: pointer; text-align: left; color: var(--ink); }
+.font-list button:hover { border-color: var(--c); }
+.font-list button.on { border-color: var(--a); background: var(--soft); box-shadow: inset 3px 0 0 var(--a); }
+.font-list .fs { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.font-list small { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+.font-group { font-size: 11px; font-weight: 700; color: var(--muted); margin: 8px 4px 2px; }
+.font-field > .btn { align-self: flex-start; margin-top: 2px; }
+.warn-text { color: #b2392f !important; }
+.pa-hint { margin-top: 6px; font-size: 11.5px; }
+/* 전체 재생 이미지가 없을 때: 화면에서만 흐리게, 인쇄·PNG에서는 빠짐 */
+.interactive .el.no-print { opacity: .45; }
+.interactive .el-img.no-print.empty::after { content: "＋\A전체 재생\A(없으면 인쇄 안 됨)"; font-size: calc(var(--ph, 4mm) * .7); }
+.font-current { font-size: 11.5px; color: var(--muted); font-weight: 600; margin: 2px 2px 0; }
+#font-target button { font-size: 12.5px; padding: 7px 4px; }
